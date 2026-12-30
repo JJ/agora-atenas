@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Babilonia de Nabucodonosor II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #efe4ce;
+    --paper: #fffaf0;
+    --ink: #2c2117;
+    --muted: #74624e;
+    --line: #decdae;
+    --accent: #d48b18;
+    --accent-ink: #83500a;
+    --marker: #075f9b;
+    --good: #397d4d;
+    --ok: #82a83c;
+    --meh: #c77b21;
+    --bad: #b94b36;
+    --shadow: 0 1px 2px rgba(60, 40, 10, .08), 0 8px 24px rgba(60, 40, 10, .08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.4 "Source Sans 3", system-ui, sans-serif;
+  }
+  header { text-align: center; padding: 20px 16px 8px; }
+  h1 {
+    font-family: Cinzel, Georgia, serif;
+    font-weight: 700;
+    letter-spacing: .04em;
+    margin: 0;
+    font-size: clamp(1.45rem, 4vw, 2.25rem);
+  }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 12px 16px 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+  }
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .map { padding: 10px; }
+  .stage { position: relative; }
+  .stage img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .credit { font-size: .75rem; color: var(--muted); text-align: right; margin: 6px 4px 0; }
+  .marker circle {
+    fill: rgba(7, 95, 155, .25);
+    stroke: var(--marker);
+    stroke-width: 7;
+  }
+  .marker .ring { fill: rgba(255, 255, 255, .2); stroke-width: 6; }
+  .current { filter: drop-shadow(0 0 5px #fff); }
+  .current .ring { animation: pulse 1.25s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .current .dot { fill: #fff; stroke: var(--marker); stroke-width: 3; animation: none; }
+  .solved circle { fill: var(--good); stroke: #fff; stroke-width: 3; }
+  .missed circle { fill: var(--bad); stroke: #fff; stroke-width: 3; }
+  @keyframes pulse { 50% { transform: scale(1.35); opacity: .45; } }
+  aside { display: flex; flex-direction: column; gap: 16px; }
+  @media (min-width: 901px) { aside { position: sticky; top: 12px; } }
+  .score { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px; }
+  .gauge { position: relative; width: 104px; height: 104px; }
+  .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .track { fill: none; stroke: var(--line); stroke-width: 9; }
+  .fill { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+  .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .num b { font: 700 2rem/1 Cinzel, Georgia, serif; }
+  .num small { color: var(--muted); font-size: .8rem; }
+  .score-info .lbl { text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; color: var(--muted); }
+  .score-info .prog { font-weight: 600; margin: 2px 0 8px; }
+  .running { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  .running strong { color: var(--accent-ink); }
+  .segments { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .segments i { height: 8px; border-radius: 2px; background: var(--line); }
+  .segments i.now { background: var(--accent); }
+  .segments i.p3 { background: var(--good); }
+  .segments i.p2 { background: var(--ok); }
+  .segments i.p1 { background: var(--meh); }
+  .segments i.p0 { background: var(--bad); }
+  .ask { padding: 16px; }
+  .ask h2 { font: 600 1.1rem/1.3 "Source Sans 3", sans-serif; margin: 0 0 10px; }
+  .tries { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .85rem; margin-bottom: 10px; }
+  .tries i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); transition: background .3s, transform .3s; }
+  .tries i.used { background: var(--line); transform: scale(.75); }
+  .feedback { min-height: 1.5em; font-weight: 600; margin-bottom: 10px; }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+  .bank { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bank button {
+    font: inherit;
+    font-size: .9rem;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 12px;
+    cursor: pointer;
+  }
+  .bank button:hover:not(:disabled) { border-color: var(--accent); background: #fff5df; }
+  .bank button:disabled { cursor: default; }
+  .bank button.done { opacity: .32; text-decoration: line-through; }
+  .bank button.wrong { background: #fbe4de; border-color: var(--bad); color: var(--bad); animation: shake .35s; }
+  .bank button.right { background: var(--good); border-color: var(--good); color: #fff; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .overlay { position: fixed; inset: 0; background: rgba(43, 33, 24, .58); display: grid; place-items: center; padding: 16px; }
+  .overlay[hidden] { display: none; }
+  .final { padding: 28px 24px; text-align: center; max-width: 400px; width: 100%; }
+  .final h2 { font-family: Cinzel, Georgia, serif; margin: 0 0 8px; }
+  .big { font: 700 3.2rem/1 Cinzel, Georgia, serif; color: var(--accent-ink); margin: 12px 0; }
+  .final p { margin: 4px 0; color: var(--muted); }
+  .final button {
+    margin-top: 18px;
+    font: 600 1rem "Source Sans 3", sans-serif;
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 26px;
+    cursor: pointer;
+  }
+  .error { max-width: 640px; margin: 40px auto; padding: 20px; color: var(--bad); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-ui="title"></h1>
+  <p data-ui="subtitle"></p>
+</header>
+
+<main id="game" hidden>
+  <section class="card map">
+    <div class="stage">
+      <img src="babilonia-recortada.png" alt="Reconstrucción de la Babilonia de Nabucodonosor II" width="1485" height="1309">
+      <svg id="overlay" viewBox="0 0 1485 1309" aria-hidden="true">
+        <g id="dots"></g>
+        <g id="marker"></g>
+      </svg>
+    </div>
+    <p class="credit" data-ui="credit"></p>
+  </section>
+
+  <aside>
+    <div class="card score">
+      <div class="gauge">
+        <svg viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="42"/>
+          <circle class="fill" id="gaugeFill" cx="50" cy="50" r="42"/>
+        </svg>
+        <div class="num"><b id="score">0</b><small>/ 30</small></div>
+      </div>
+      <div class="score-info">
+        <div class="lbl" data-ui="score"></div>
+        <div class="prog" id="progress"></div>
+        <div class="segments" id="segments"></div>
+        <div class="running"><span data-ui="running"></span>: <strong id="runningScore">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card ask">
+      <h2 data-ui="question"></h2>
+      <div class="tries"><span data-ui="tries"></span><i></i><i></i><i></i></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="bank" id="bank"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="overlay" id="end" hidden>
+  <div class="card final">
+    <h2 data-ui="finished"></h2>
+    <div class="big" id="finalScore"></div>
+    <p id="finalText"></p>
+    <p id="firstTry"></p>
+    <button id="again" data-ui="playAgain"></button>
+  </div>
+</div>
+
+<!-- Marker coordinates in babilonia-recortada.png pixel space. -->
+<script id="places" type="application/json">
+{"width":1485,"height":1309,"places":{"1":[988,48],"2":[1122,170],"3":[814,192],"4":[736,332],"5":[434,416],"6":[486,518],"7":[574,470],"8":[630,546],"9":[788,498],"10":[506,634],"11":[620,652],"12":[400,724],"13":[88,774],"14":[218,822],"15":[376,1050],"16":[982,898],"17":[534,1136],"18":[180,1184],"19":[1386,1112],"20":[1464,1074]}}
+</script>
+
+<script>
+const TRIES = 3;
+const ROUND_LENGTH = 10;
+const STORAGE_KEY = "babilonia-running-score";
+const SVG_NS = "http://www.w3.org/2000/svg";
+const PLACES = JSON.parse(document.getElementById("places").textContent).places;
+const $ = id => document.getElementById(id);
+const fmt = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+let T, NAMES, IDS, state, runningScore;
+
+function el(tag, attrs, parent) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const key in attrs) node.setAttribute(key, attrs[key]);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+function loadRunningScore() {
+  try {
+    const value = Number.parseInt(localStorage.getItem(STORAGE_KEY), 10);
+    return Number.isFinite(value) && value >= 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveRunningScore(points) {
+  runningScore += points;
+  $("runningScore").textContent = runningScore;
+  try {
+    localStorage.setItem(STORAGE_KEY, String(runningScore));
+  } catch {
+    // The game still works when storage is blocked.
+  }
+}
+
+function drawMarker(id) {
+  const [x, y] = PLACES[id];
+  const group = el("g", { class: "marker current" }, $("marker"));
+  el("circle", { class: "ring", cx: x, cy: y, r: 24 }, group);
+  el("circle", { class: "dot", cx: x, cy: y, r: 5 }, group);
+  return group;
+}
+
+function renderScore() {
+  const max = ROUND_LENGTH * TRIES;
+  $("score").textContent = state.score;
+  const circumference = 2 * Math.PI * 42;
+  $("gaugeFill").style.strokeDasharray = circumference;
+  $("gaugeFill").style.strokeDashoffset = circumference * (1 - state.score / max);
+  $("runningScore").textContent = runningScore;
+  $("segments").innerHTML = "";
+  state.order.forEach((_, i) => {
+    const segment = document.createElement("i");
+    if (i < state.results.length) segment.className = "p" + state.results[i];
+    else if (i === state.index) segment.className = "now";
+    $("segments").appendChild(segment);
+  });
+  $("progress").textContent = fmt(T.progress, {
+    n: Math.min(state.index + 1, ROUND_LENGTH),
+    total: ROUND_LENGTH
+  });
+}
+
+function renderTries() {
+  document.querySelectorAll(".tries i").forEach((dot, i) =>
+    dot.classList.toggle("used", i < state.wrong)
+  );
+}
+
+function renderBank() {
+  $("bank").innerHTML = "";
+  [...IDS]
+    .sort((a, b) => NAMES[a].localeCompare(NAMES[b], T.lang))
+    .forEach(id => {
+      const button = document.createElement("button");
+      button.textContent = NAMES[id];
+      button.dataset.id = id;
+      if (state.done.has(id)) {
+        button.disabled = true;
+        button.classList.add("done");
+      }
+      button.addEventListener("click", () => answer(button));
+      $("bank").appendChild(button);
+    });
+}
+
+function ask() {
+  if (state.index >= state.order.length) return finish();
+  state.wrong = 0;
+  state.locked = false;
+  state.current = drawMarker(state.order[state.index]);
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  renderTries();
+  renderBank();
+  renderScore();
+}
+
+function settle(points) {
+  const id = state.order[state.index];
+  state.locked = true;
+  state.score += points;
+  state.results.push(points);
+  state.done.add(id);
+  state.current.remove();
+  const [x, y] = PLACES[id];
+  const group = el("g", { class: points > 0 ? "solved" : "missed" }, $("dots"));
+  el("circle", { cx: x, cy: y, r: 8 }, group);
+  if (points > 0) saveRunningScore(points);
+  state.index++;
+  renderScore();
+  setTimeout(ask, points > 0 ? 1000 : 2000);
+}
+
+function answer(button) {
+  if (state.locked || button.disabled) return;
+  const id = state.order[state.index];
+  const feedback = $("feedback");
+  if (button.dataset.id === id) {
+    const points = TRIES - state.wrong;
+    button.classList.add("right");
+    feedback.textContent = fmt(T.correct, { points });
+    feedback.className = "feedback good";
+    settle(points);
+    return;
+  }
+  state.wrong++;
+  button.disabled = true;
+  button.classList.add("wrong");
+  renderTries();
+  const left = TRIES - state.wrong;
+  feedback.className = "feedback bad";
+  if (left > 0) {
+    feedback.textContent = left === 1 ? T.wrongLast : fmt(T.wrong, { left });
+  } else {
+    feedback.textContent = fmt(T.missed, { name: NAMES[id] });
+    settle(0);
+  }
+}
+
+function finish() {
+  const max = ROUND_LENGTH * TRIES;
+  $("finalScore").textContent = `${state.score} / ${max}`;
+  $("finalText").textContent = fmt(T.finalScore, { score: state.score, max });
+  $("firstTry").textContent = fmt(T.firstTry, {
+    count: state.results.filter(points => points === TRIES).length
+  });
+  $("end").hidden = false;
+  $("again").focus();
+}
+
+function start() {
+  $("dots").innerHTML = "";
+  $("marker").innerHTML = "";
+  state = {
+    order: shuffle([...IDS]).slice(0, ROUND_LENGTH),
+    index: 0,
+    score: 0,
+    results: [],
+    done: new Set(),
+    wrong: 0,
+    locked: false,
+    current: null
+  };
+  $("end").hidden = true;
+  ask();
+}
+
+fetch("buildings-babilonia.json")
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
+  .then(data => {
+    T = { ...data.ui, lang: data.lang };
+    NAMES = data.names;
+    IDS = Object.keys(NAMES).filter(id => PLACES[id]);
+    runningScore = loadRunningScore();
+    document.documentElement.lang = data.lang;
+    document.title = T.title;
+    document.querySelectorAll("[data-ui]").forEach(node => {
+      node.textContent = T[node.dataset.ui];
+    });
+    $("again").addEventListener("click", start);
+    $("runningScore").textContent = runningScore;
+    $("game").hidden = false;
+    start();
+  })
+  .catch(() => {
+    const error = document.createElement("p");
+    error.className = "card error";
+    error.textContent = "No se pudieron cargar los datos. Sirve esta carpeta por HTTP (p. ej. python3 -m http.server).";
+    document.body.appendChild(error);
+  });
+</script>
+</body>
+</html>

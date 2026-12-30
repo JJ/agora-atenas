@@ -1,0 +1,43 @@
+{
+  "lang": "es",
+  "ui": {
+    "title": "La Babilonia de Nabucodonosor II",
+    "subtitle": "Nombra el lugar señalado en el plano",
+    "question": "¿Qué lugar está señalado?",
+    "score": "Puntuación",
+    "running": "Puntuación acumulada",
+    "progress": "Lugar {n} de {total}",
+    "tries": "Intentos",
+    "correct": "¡Correcto! +{points}",
+    "wrong": "No es correcto. Quedan {left} intentos",
+    "wrongLast": "No es correcto. ¡Último intento!",
+    "missed": "Era: {name}",
+    "finished": "¡Ronda completada!",
+    "finalScore": "Has conseguido {score} de {max} puntos",
+    "firstTry": "{count} aciertos al primer intento",
+    "playAgain": "Jugar otra vez",
+    "credit": "Reconstrucción de la Babilonia de Nabucodonosor II"
+  },
+  "names": {
+    "1": "Palacio de verano",
+    "2": "Muralla exterior",
+    "3": "Río Éufrates",
+    "4": "Vía procesional",
+    "5": "Palacio septentrional",
+    "6": "Palacio meridional",
+    "7": "Puerta de Ishtar",
+    "8": "Templo de Ninmah",
+    "9": "Muralla interior",
+    "10": "Templo de Ishtar",
+    "11": "Templo de Nabu",
+    "12": "Zigurat Etemenanki",
+    "13": "Esagila",
+    "14": "Puente",
+    "15": "Templo de Ishhara",
+    "16": "Templo de Ninurta",
+    "17": "Puerta de Urash",
+    "18": "Puerta de Zababa",
+    "19": "Canal oriental",
+    "20": "Puerta de Marduk"
+  }
+}
