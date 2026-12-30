@@ -17,8 +17,10 @@ Pushes to `main` deploy the entire repository to GitHub Pages through `.github/w
 - `index.html` is the fifth-century BCE name quiz. It combines `agora.png`, generated SVG region geometry from its embedded `<script id="regions">`, and runtime text/names from `buildings.json`.
 - `tipos.html` is the building-classification game on the same map. It shares `buildings.json` and must keep an identical copy of the `regions` JSON embedded in `index.html`. Its category membership is defined by `STOAS` and `TEMPLES`; all other IDs present in `buildings.json` form the final category.
 - `atenas-150-dc.html` is a separate c. AD 150 marker quiz. It uses `agora-150-dc.webp`, the embedded `<script id="places">` geometry, and `buildings-150-dc.json`.
-- All three pages are self-contained HTML: styles, UI markup, and game logic intentionally live together. There is no shared JavaScript module; when changing common behavior or styling, check the equivalent implementation in the other two pages.
-- Both name quizzes use three tries per item. IDs in `names` are the participation list, so removing a name removes it from the game. The AD 150 quiz additionally filters IDs against the embedded `PLACES`.
+- `babilonia.html` is a 10-item random marker quiz based on `babilonia-recortada.png`. Its 20 place names come from `buildings-babilonia.json`, and its accumulated score is stored in `localStorage` under `babilonia-running-score`.
+- All four pages are self-contained HTML: styles, UI markup, and game logic intentionally live together. There is no shared JavaScript module; when changing common behavior or styling, check the equivalent implementation in the other games.
+- The name quizzes use three tries per item. IDs in `names` are the participation list, so removing a name removes it from the game. The marker quizzes additionally filter IDs against the embedded `PLACES`.
+- The Babylon quiz samples 10 unique IDs per round. Removing an entry from `buildings-babilonia.json` removes it from both the round pool and answer bank.
 - SVG coordinates are source-image pixel coordinates, not CSS dimensions. Keep each image's intrinsic `width`/`height` and SVG `viewBox` aligned with its generated geometry.
 
 ## Data and localization
